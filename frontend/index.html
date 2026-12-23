@@ -118,7 +118,8 @@ document.getElementById('settingsSave').onclick=()=>save(settingsInput.value);
 async function check(){const result=document.getElementById('apiResult'),stat=document.getElementById('apiStat'),foot=document.getElementById('apiFoot');if(!apiBase){result.textContent='Please enter and save your Vercel API base URL first.';return}result.textContent='Checking '+apiBase+'/health ...';stat.textContent='Checking';try{const res=await fetch(apiBase+'/health');if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();stat.textContent='Online';stat.style.color='var(--green)';foot.textContent='Health endpoint responded successfully';result.textContent='Connected: '+JSON.stringify(data)}catch(e){stat.textContent='Unavailable';stat.style.color='var(--amber)';foot.textContent='Could not verify API connection';result.textContent='Connection failed: '+e.message+'. Check the URL and backend CORS settings.'}}
 document.getElementById('checkApi').onclick=check;
 // Re-check the saved backend URL after a page refresh; health status is runtime state.
-if(apiBase){check();}\n
+if(apiBase){check();}
+
 function openAgent(key){
  if(key!=='customer-support'){show('agents');return}
  show('support');
