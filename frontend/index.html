@@ -83,7 +83,7 @@ const agents=[
  {icon:"⬡",name:"Security & Compliance",desc:"Review proposed actions against security rules and approval requirements.",scope:"Governance and risk"}
 ];
 function renderAgentCard(a){
- const key=a.name==='Customer Support'?'customer-support':a.name.toLowerCase().replaceAll(' ','-');
+ const keys={'Customer Support':'customer-support','Finance Agent':'finance-agent','Business Analyst':'business-analyst','Task Management':'task-management','Security & Compliance':'security-compliance'};const key=keys[a.name];
  const status='DEMO WORKFLOW';
  const action='Open workspace →';
  return '<article class="agent" role="button" tabindex="0" data-agent="'+key+'" aria-label="Open '+a.name+'"><div class="agenttop"><div class="agenticon">'+a.icon+'</div><span class="status">'+status+'</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agentbottom"><span>'+a.scope+'</span><span>'+action+'</span></div></article>';
