@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     app_secret_key: str = Field(min_length=32)
     database_url: str | None = None
     redis_url: str | None = None
-    cors_origins: list[str] = ["http://localhost:5173"]
+    # The current public health endpoint is read-only; allow the separate dashboard origin.
+    cors_origins: list[str] = ["*"]
 
 
 @lru_cache
