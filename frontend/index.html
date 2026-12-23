@@ -53,43 +53,23 @@
       <div class="apiresult" id="apiResult">No API URL saved in this browser yet.</div>
     </div>
   </div>
-  <div class="notice"><b>Prototype status:</b> This dashboard is a frontend prototype. Agent cards are informational only; no customer, finance, task or security actions are being executed.</div>
+  <div class="notice"><b>Prototype status:</b> This dashboard is a frontend prototype. All five agent workspaces have rule-based demo workflows. No external business systems are accessed or modified.</div>
 </section>
-<section id="agentsView" class="hidden"><h2 class="viewtitle">AI agent workspace</h2><p class="muted small">Five planned roles for the AABOP platform. Each will be connected to controlled tools and approval policies in later development.</p><div class="agents" id="allAgentCards"></div><div class="notice">All agents are currently in planned status. No agent has access to external business systems yet.</div></section>
+<section id="agentsView" class="hidden"><h2 class="viewtitle">AI agent workspace</h2><p class="muted small">Five demo workspaces. Each produces suggestions from the information you provide; no external integrations are connected.</p><div class="agents" id="allAgentCards"></div><div class="notice">All five agents run safe, rule-based demo workflows. Live integrations, persistent data and LLM reasoning are future milestones.</div></section>
 <section id="activityView" class="hidden"><h2 class="viewtitle">Activity log</h2><p class="muted small">Current deployment and development events.</p><div class="panel"><div class="activity"><div class="dot"></div><div><b>Backend deployed to Vercel</b><p>GET /health returned status: ok.</p></div></div><div class="activity"><div class="dot"></div><div><b>API documentation enabled</b><p>FastAPI Swagger UI is available at /docs.</p></div></div><div class="activity"><div class="dot" style="background:var(--amber)"></div><div><b>Frontend prototype created</b><p>Agent runtime and persistence are not connected.</p></div></div></div></section>
 <section id="settingsView" class="hidden"><h2 class="viewtitle">Workspace settings</h2><p class="muted small">Configure the API URL used by this browser for health checks.</p><div class="panel" style="max-width:650px"><label for="settingsUrl"><b>Backend API base URL</b></label><div class="apirow"><input id="settingsUrl" type="url" placeholder="https://your-api.vercel.app"><button class="btn" id="settingsSave">Save URL</button></div><p class="muted small">Only the public /health endpoint is called. Do not enter API keys or secret values here.</p><div class="apiresult" id="settingsResult"></div></div></section>
 
 <section id="supportView" class="hidden">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-  <div><h2 class="viewtitle">Customer Support Agent</h2><p class="muted small">Create a suggested response for a customer enquiry. A human must review it before use.</p></div>
-  <span class="status" style="background:#18372f;color:var(--green)">DRAFT MODE · NO MESSAGES SENT</span>
- </div>
+ <div><h2 class="viewtitle" id="workspaceTitle">Agent workspace</h2><p class="muted small" id="workspaceDescription">Run a safe demo workflow. Results require human review.</p></div>
  <div class="twocol" style="margin-top:16px;align-items:start">
-  <div class="panel">
-   <h3 style="margin-top:0">Customer enquiry</h3>
-   <label class="small muted" for="customerName">Customer name (optional)</label>
-   <input id="customerName" maxlength="100" placeholder="e.g. Alex" style="width:100%;margin:6px 0 14px;background:#0c1728;border:1px solid var(--line);border-radius:8px;padding:11px;color:white;font:inherit">
-   <label class="small muted" for="customerMessage">What did the customer say?</label>
-   <textarea id="customerMessage" rows="7" maxlength="4000" placeholder="Example: My order is late and I would like to know when it will arrive." style="width:100%;margin-top:6px;background:#0c1728;border:1px solid var(--line);border-radius:8px;padding:11px;color:white;font:inherit;resize:vertical"></textarea>
-   <button class="btn" id="generateDraft" style="margin-top:12px">Generate reply draft</button>
-   <div id="supportError" class="apiresult" role="status"></div>
+  <div class="panel"><h3 style="margin-top:0" id="workspaceInputTitle">Your input</h3><p class="muted small" id="workspaceHint"></p>
+   <textarea id="agentInput" rows="10" maxlength="8000" placeholder="Enter information for this agent..." style="width:100%;margin-top:6px;background:#0c1728;border:1px solid var(--line);border-radius:8px;padding:11px;color:white;font:inherit;resize:vertical"></textarea>
+   <button class="btn" id="runAgent" style="margin-top:12px">Run agent</button><div id="agentError" class="apiresult" role="status"></div>
   </div>
-  <div class="panel">
-   <h3 style="margin-top:0">Suggested response</h3>
-   <div id="draftPlaceholder" class="empty">Your suggested reply will appear here after you submit a customer enquiry.</div>
-   <div id="draftResult" class="hidden">
-    <div class="small muted">CATEGORY</div><b id="draftCategory"></b>
-    <div class="small muted" style="margin-top:12px">PRIORITY</div><b id="draftPriority"></b>
-    <p id="draftSummary" class="muted small"></p>
-    <label class="small muted" for="draftReply">Editable reply draft</label>
-    <textarea id="draftReply" rows="8" style="width:100%;margin-top:6px;background:#0c1728;border:1px solid var(--line);border-radius:8px;padding:11px;color:white;font:inherit;resize:vertical"></textarea>
-    <div class="notice" style="margin-top:12px">Human review required. This prototype does not send emails, messages, refunds or perform account actions.</div>
-    <button class="btn secondary" id="markReviewed" style="margin-top:12px">Mark as reviewed</button>
-    <div id="reviewStatus" class="apiresult" role="status"></div>
-   </div>
+  <div class="panel"><h3 style="margin-top:0">Agent results</h3><div id="agentPlaceholder" class="empty">Your results will appear here after you run this agent.</div>
+   <div id="agentResult" class="hidden"><b id="resultTitle"></b><p id="resultSummary" class="muted small"></p><h4>Findings</h4><ul id="resultFindings"></ul><h4>Recommended next steps</h4><ul id="resultRecommendations"></ul><div class="notice">Demo mode: suggestions only. No external systems are accessed or changed. Human review is required.</div></div>
   </div>
- </div>
- <button class="btn secondary" data-goto="agents" style="margin-top:16px">← Back to agents</button>
+ </div><button class="btn secondary" data-goto="agents" style="margin-top:16px">← Back to agents</button>
 </section>
 \n<footer>AABOP · Autonomous AI Business Operations Platform · Frontend prototype v0.2.0</footer>
 </main>
@@ -104,8 +84,8 @@ const agents=[
 ];
 function renderAgentCard(a){
  const key=a.name==='Customer Support'?'customer-support':a.name.toLowerCase().replaceAll(' ','-');
- const status=key==='customer-support'?'DEMO READY':'PLANNED';
- const action=key==='customer-support'?'Open workspace →':'Coming next';
+ const status='DEMO WORKFLOW';
+ const action='Open workspace →';
  return '<article class="agent" role="button" tabindex="0" data-agent="'+key+'" aria-label="Open '+a.name+'"><div class="agenttop"><div class="agenticon">'+a.icon+'</div><span class="status">'+status+'</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agentbottom"><span>'+a.scope+'</span><span>'+action+'</span></div></article>';
 }
 function cards(){return agents.map(renderAgentCard).join('')}
@@ -126,11 +106,25 @@ document.getElementById('checkApi').onclick=check;
 // Re-check the saved backend URL after a page refresh; health status is runtime state.
 if(apiBase){check();}
 
+const agentWorkspaces={
+ 'customer-support':{title:'Customer Support Agent',description:'Classify a customer enquiry and draft a reply for human review.',hint:'Enter a customer message. Example: My order is late and I need an update.',placeholder:'My order is late and I would like an update...',inputTitle:'Customer enquiry'},
+ 'finance-agent':{title:'Finance Agent',description:'Summarize transaction lines and calculate income, expenses and net.',hint:'One transaction per line. Example: income,Online sales,1500 or expense,Packaging,250.',placeholder:'income,Online sales,1500\nexpense,Packaging,250',inputTitle:'Transactions'},
+ 'business-analyst':{title:'Business Analyst',description:'Review supplied business metrics and identify topics to investigate.',hint:'Paste dated metrics or a short business performance report.',placeholder:'January revenue: 50000\nFebruary revenue: 62000\nCustomer orders: 420',inputTitle:'Business data'},
+ 'task-management':{title:'Task Management Agent',description:'Organize a task list and suggest a priority order.',hint:'Enter one task per line. Include urgent, today or overdue where relevant.',placeholder:'Prepare weekly report\nURGENT: Resolve payment issue today\nReview inventory',inputTitle:'Team tasks'},
+ 'security-compliance':{title:'Security & Compliance Agent',description:'Review a proposed action for common risk indicators and approval needs.',hint:'Describe the action, who requested it and what systems or data it affects.',placeholder:'A manager requests exporting customer personal data to an external email.',inputTitle:'Proposed action'}
+};
+let activeAgent='customer-support';
 function openAgent(key){
- if(key!=='customer-support'){show('agents');return}
- show('support');
- document.getElementById('supportError').textContent='';
- document.getElementById('reviewStatus').textContent='';
+ const config=agentWorkspaces[key];if(!config)return;activeAgent=key;show('support');
+ document.getElementById('workspaceTitle').textContent=config.title;
+ document.getElementById('workspaceDescription').textContent=config.description;
+ document.getElementById('workspaceHint').textContent=config.hint;
+ document.getElementById('workspaceInputTitle').textContent=config.inputTitle;
+ document.getElementById('agentInput').placeholder=config.placeholder;
+ document.getElementById('agentInput').value='';
+ document.getElementById('agentError').textContent='';
+ document.getElementById('agentResult').classList.add('hidden');
+ document.getElementById('agentPlaceholder').classList.remove('hidden');
 }
 document.addEventListener('click',e=>{
  const card=e.target.closest('[data-agent]');
@@ -139,34 +133,33 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-agent]')){e.preventDefault();openAgent(e.target.dataset.agent)}
 });
-document.getElementById('generateDraft').addEventListener('click',async()=>{
- const message=document.getElementById('customerMessage').value.trim();
- const name=document.getElementById('customerName').value.trim()||'there';
- const err=document.getElementById('supportError');
- if(message.length<5){err.textContent='Please enter at least 5 characters of customer enquiry.';return}
- if(!apiBase){err.textContent='Save your backend API URL on the Overview or Settings page first.';return}
- err.textContent='Generating a safe demo draft...';
- document.getElementById('generateDraft').disabled=true;
+document.getElementById('runAgent').addEventListener('click',async()=>{
+ const input=document.getElementById('agentInput').value.trim(),err=document.getElementById('agentError'),button=document.getElementById('runAgent');
+ if(input.length<3){err.textContent='Please enter at least 3 characters.';return}
+ if(!apiBase){err.textContent='Save your backend API URL on Overview or Settings first.';return}
+ button.disabled=true;err.textContent='Running '+agentWorkspaces[activeAgent].title+'...';
  try{
-  const response=await fetch(apiBase+'/api/agents/customer-support/draft',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({customer_message:message,customer_name:name})
-  });
-  if(!response.ok)throw new Error('API returned HTTP '+response.status);
-  const data=await response.json();
-  document.getElementById('draftCategory').textContent=data.category;
-  document.getElementById('draftPriority').textContent=data.priority.toUpperCase();
-  document.getElementById('draftSummary').textContent=data.summary+' · '+data.mode;
-  document.getElementById('draftReply').value=data.draft_reply;
-  document.getElementById('draftPlaceholder').classList.add('hidden');
-  document.getElementById('draftResult').classList.remove('hidden');
-  document.getElementById('reviewStatus').textContent='Draft created. Please review and edit before using it.';
-  err.textContent='';
- }catch(error){err.textContent='Could not generate draft: '+error.message+'. Check that the latest backend deployment is Ready.'}
- finally{document.getElementById('generateDraft').disabled=false}
-});
-document.getElementById('markReviewed').addEventListener('click',()=>{
- document.getElementById('reviewStatus').textContent='Marked as reviewed in this browser only. Nothing was sent to the customer.';
+  let response,data;
+  if(activeAgent==='customer-support'){
+   response=await fetch(apiBase+'/api/agents/customer-support/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_message:input,customer_name:'there'})});
+   if(!response.ok)throw new Error('API returned HTTP '+response.status);
+   data=await response.json();data.title='Customer support draft';
+   data.findings=['Category: '+data.category,'Priority: '+data.priority,'Summary: '+data.summary];
+   data.recommendations=['Suggested reply: '+data.draft_reply,'Review and edit the reply before using it.'];
+  }else{
+   const key=activeAgent==='finance-agent'?'finance':activeAgent;
+   response=await fetch(apiBase+'/api/agents/'+key+'/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input_text:input})});
+   if(!response.ok)throw new Error('API returned HTTP '+response.status);
+   data=await response.json();
+  }
+  document.getElementById('resultTitle').textContent=data.title||'Agent result';
+  document.getElementById('resultSummary').textContent=data.summary||'Analysis complete.';
+  const fill=(id,items)=>{const list=document.getElementById(id);list.replaceChildren();(items||[]).forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li)})};
+  fill('resultFindings',data.findings);fill('resultRecommendations',data.recommendations);
+  document.getElementById('agentPlaceholder').classList.add('hidden');document.getElementById('agentResult').classList.remove('hidden');
+  err.textContent='Completed in '+(data.mode||'rule-based-demo')+' mode. Review before acting.';
+ }catch(error){err.textContent='Could not run agent: '+error.message+'. Confirm the latest backend deployment is Ready.'}
+ finally{button.disabled=false}
 });
 
 </script>
