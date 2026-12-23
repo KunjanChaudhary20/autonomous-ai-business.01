@@ -77,6 +77,73 @@ def create_support_draft(message: str, customer_name: str) -> SupportDraftRespon
     )
 
 
+class AgentRunRequest(BaseModel):
+    input_text: str = Field(min_length=3, max_length=8000)
+
+
+class AgentRunResponse(BaseModel):
+    agent: str
+    title: str
+    summary: str
+    findings: list[str]
+    recommendations: list[str]
+    requires_human_approval: bool = True
+    mode: str = "rule-based-demo"
+
+
+def run_demo_agent(agent: str, raw: str) -> AgentRunResponse:
+    lines = [line.strip() for line in raw.splitlines() if line.strip()]
+    text = raw.lower()
+    if agent == "finance":
+        income = expense = 0.0
+        parsed = 0
+        for line in lines:
+            parts = [part.strip() for part in line.replace("|", ",").split(",")]
+            if len(parts) < 2:
+                continue
+            try:
+                amount = abs(float(parts[-1].replace("₹", "").replace("$", "").replace(",", "")))
+            except ValueError:
+                continue
+            kind = " ".join(parts[:-1]).lower()
+            if any(w in kind for w in ("income", "sale", "revenue", "credit")):
+                income += amount
+            elif any(w in kind for w in ("expense", "cost", "purchase", "debit")):
+                expense += amount
+            else:
+                continue
+            parsed += 1
+        findings = [f"Parsed {parsed} transaction line(s).", f"Income total: {income:,.2f}.", f"Expense total: {expense:,.2f}.", f"Net: {income-expense:,.2f}."] if parsed else ["No structured transactions could be parsed."]
+        recommendations = ["Verify entries against invoices and bank records.", "Have an authorized person review totals before financial decisions."] if parsed else ["Use one line per entry, e.g. income,Sales,1500 or expense,Packaging,250."]
+        title = "Finance overview"
+    elif agent == "business-analyst":
+        words = [w for w in ("sales", "revenue", "cost", "customer", "inventory", "profit", "growth", "decline") if w in text]
+        findings = [f"Received {len(lines)} data line(s) and {len(raw.split())} word(s).", "Live business databases are not connected.", "Topics detected: " + (", ".join(words) if words else "No common business metric keywords") + "."]
+        recommendations = ["Provide dated numeric metrics for comparison.", "Validate trends against source records before acting."]
+        title = "Business analysis"
+    elif agent == "task-management":
+        urgent = [x for x in lines if any(w in x.lower() for w in ("urgent", "asap", "today", "overdue", "critical", "blocked"))]
+        normal = [x for x in lines if x not in urgent]
+        findings = [f"Tasks detected: {len(lines)}.", f"High-priority suggestions: {len(urgent)}.", f"Normal-priority suggestions: {len(normal)}."]
+        recommendations = ["Start with: " + x for x in urgent[:5]] + ["Then schedule: " + x for x in normal[:5]] + ["Confirm owners, deadlines and dependencies."]
+        title = "Task plan"
+    else:
+        risky = [w for w in ("delete", "transfer", "payment", "refund", "password", "credential", "admin", "export", "personal data", "disable", "permission") if w in text]
+        findings = ["Proposed action received for review.", "Potential risk indicators: " + (", ".join(risky) if risky else "No common high-risk keywords detected") + "."]
+        recommendations = ["Verify requester identity and authorization.", "Check company policy and applicable law.", "Require human approval before sensitive or irreversible actions."]
+        title = "Security and compliance review"
+    return AgentRunResponse(agent=agent, title=title, summary=findings[0], findings=findings, recommendations=recommendations)
+
+
+@app.post("/api/agents/{agent}/run", response_model=AgentRunResponse, tags=["agents"])
+async def run_agent(agent: str, request: AgentRunRequest) -> AgentRunResponse:
+    """Run a deterministic demo workflow; it does not modify external systems."""
+    if agent not in {"finance", "business-analyst", "task-management", "security-compliance"}:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Agent not found")
+    return run_demo_agent(agent, request.input_text)
+
+
 @app.get("/", tags=["operations"])
 async def root() -> dict[str, str]:
     return {
