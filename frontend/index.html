@@ -102,8 +102,14 @@ const agents=[
  {icon:"✓",name:"Task Management",desc:"Organize tasks, suggest priorities and track operational progress.",scope:"Team productivity"},
  {icon:"⬡",name:"Security & Compliance",desc:"Review proposed actions against security rules and approval requirements.",scope:"Governance and risk"}
 ];
-function cards(){return agents.map(a=>'<article class="agent"><div class="agenttop"><div class="agenticon">'+a.icon+'</div><span class="status">PLANNED</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agentbottom"><span>'+a.scope+'</span><span>Not connected</span></div></article>').join('')}
-document.getElementById('agentCards').innerHTML=agents.slice(0,3).map(a=>'<article class="agent"><div class="agenttop"><div class="agenticon">'+a.icon+'</div><span class="status">PLANNED</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agentbottom"><span>'+a.scope+'</span><span>Not connected</span></div></article>').join('');
+function renderAgentCard(a){
+ const key=a.name==='Customer Support'?'customer-support':a.name.toLowerCase().replaceAll(' ','-');
+ const status=key==='customer-support'?'DEMO READY':'PLANNED';
+ const action=key==='customer-support'?'Open workspace →':'Coming next';
+ return '<article class="agent" role="button" tabindex="0" data-agent="'+key+'" aria-label="Open '+a.name+'"><div class="agenttop"><div class="agenticon">'+a.icon+'</div><span class="status">'+status+'</span></div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="agentbottom"><span>'+a.scope+'</span><span>'+action+'</span></div></article>';
+}
+function cards(){return agents.map(renderAgentCard).join('')}
+document.getElementById('agentCards').innerHTML=agents.slice(0,3).map(renderAgentCard).join('');
 document.getElementById('allAgentCards').innerHTML=cards();
 const views=['overview','agents','activity','settings','support'];
 function show(view){views.forEach(v=>document.getElementById(v+'View').classList.toggle('hidden',v!==view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('pageHeading').textContent=view==='agents'?'AI Agents':view==='support'?'Customer Support':view.charAt(0).toUpperCase()+view.slice(1)}
