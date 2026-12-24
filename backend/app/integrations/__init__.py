@@ -1,1 +1,1 @@
-"""External service integrations."""\n
+"""External service integrations."""
