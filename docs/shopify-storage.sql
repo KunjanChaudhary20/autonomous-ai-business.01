@@ -1,0 +1,3 @@
+-- AABOP Shopify connection storage.
+-- The application creates this table automatically during the first successful OAuth callback.
+-- Keep database backups encrypted and restrict database access to the backend service.
