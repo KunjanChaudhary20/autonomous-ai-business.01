@@ -62,11 +62,18 @@ def _verify_state(state: str, expected_shop: str) -> bool:
 
 
 def _verify_shopify_hmac(params: dict[str, str], secret: str) -> bool:
+    """Verify Shopify OAuth callback HMAC using every query parameter except hmac."""
     supplied = params.get("hmac", "")
-    if not supplied:
+    if not supplied or not secret:
         return False
-    message = "&".join(f"{k}={v}" for k, v in sorted(params.items()) if k not in {"hmac", "signature"})
-    digest = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+    # Shopify's OAuth callback specification excludes only `hmac`.
+    # Keep all other supplied parameters in the sorted canonical message.
+    message = "&".join(
+        f"{key}={value}"
+        for key, value in sorted(params.items())
+        if key != "hmac"
+    )
+    digest = hmac.new(secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).hexdigest()
     return hmac.compare_digest(digest, supplied)
 
 
