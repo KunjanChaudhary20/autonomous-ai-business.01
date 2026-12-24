@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
-from app.schemas.common import HealthResponse
+from app.schemas.common import HealthResponse\nfrom app.integrations.shopify import router as shopify_router
 
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version="0.2.0")
