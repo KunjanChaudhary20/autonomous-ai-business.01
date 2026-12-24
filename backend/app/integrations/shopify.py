@@ -187,3 +187,95 @@ async def shopify_status(shop: str = Query(..., min_length=5, max_length=255)):
     return {"connected": True, "shop": row["shop_domain"], "scopes": row["granted_scopes"],
             "connected_at": row["connected_at"].isoformat(),
             "access_token_expires_at": row["access_token_expires_at"].isoformat()}
+
+
+async def _shopify_graphql(shop: str, query: str) -> dict:
+    """Call Shopify Admin GraphQL using the encrypted token saved for this shop."""
+    db = await _db()
+    try:
+        row = await db.fetchrow(
+            "SELECT encrypted_access_token FROM shopify_connections WHERE shop_domain=$1",
+            shop,
+        )
+    finally:
+        await db.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="This Shopify store is not connected to AABOP.")
+    try:
+        access_token = _fernet().decrypt(row["encrypted_access_token"].encode()).decode()
+    except (InvalidToken, ValueError):
+        raise HTTPException(status_code=500, detail="Could not decrypt the stored Shopify token.")
+    async with httpx.AsyncClient(timeout=25) as client:
+        response = await client.post(
+            f"https://{shop}/admin/api/{SHOPIFY_API_VERSION}/graphql.json",
+            json={"query": query},
+            headers={"X-Shopify-Access-Token": access_token, "Content-Type": "application/json"},
+        )
+    if response.status_code == 401:
+        raise HTTPException(status_code=502, detail="Shopify rejected the saved token. Reconnect the store.")
+    if response.status_code >= 400:
+        raise HTTPException(status_code=502, detail=f"Shopify API returned HTTP {response.status_code}.")
+    payload = response.json()
+    if payload.get("errors"):
+        # Return safe error messages only; never include credentials or request headers.
+        messages = [item.get("message", "Shopify GraphQL error") for item in payload["errors"]]
+        raise HTTPException(status_code=502, detail={"shopify_errors": messages})
+    return payload.get("data", {})
+
+
+@router.get("/data-check")
+async def shopify_data_check(shop: str = Query(..., min_length=5, max_length=255)):
+    """Read-only connectivity check for store, products, orders, locations, inventory and customers."""
+    shop = shop.lower().strip()
+    if not SHOP_RE.fullmatch(shop):
+        raise HTTPException(status_code=400, detail="Invalid Shopify shop domain")
+
+    query = """
+    query AABOPReadOnlyDataCheck {
+      shop { name myshopifyDomain }
+      products(first: 5) {
+        edges { node { id title status vendor totalInventory } }
+      }
+      orders(first: 5, sortKey: CREATED_AT, reverse: true) {
+        edges { node { id name displayFinancialStatus createdAt
+          totalPriceSet { shopMoney { amount currencyCode } } } }
+      }
+      locations(first: 10) {
+        edges { node { id name isActive } }
+      }
+      inventoryItems(first: 5) {
+        edges { node { id tracked inventoryLevels(first: 5) {
+          edges { node { quantities(names: ["available"]) { name quantity }
+            location { name } } }
+        } } }
+      }
+      customers(first: 5) {
+        edges { node { id displayName createdAt } }
+      }
+    }
+    """
+    data = await _shopify_graphql(shop, query)
+
+    products = [edge["node"] for edge in data.get("products", {}).get("edges", [])]
+    orders = [edge["node"] for edge in data.get("orders", {}).get("edges", [])]
+    locations = [edge["node"] for edge in data.get("locations", {}).get("edges", [])]
+    inventory_items = [edge["node"] for edge in data.get("inventoryItems", {}).get("edges", [])]
+    customers = [edge["node"] for edge in data.get("customers", {}).get("edges", [])]
+
+    return {
+        "status": "success",
+        "shop": data.get("shop"),
+        "read_only": True,
+        "resources": {
+            "products": {"sample_count": len(products), "sample": products},
+            "orders": {"sample_count": len(orders), "sample": orders},
+            "locations": {"sample_count": len(locations), "sample": locations},
+            "inventory_items": {"sample_count": len(inventory_items), "sample": inventory_items},
+            "customers": {
+                "sample_count": len(customers),
+                "sample": customers,
+                "note": "Customer fields depend on Shopify protected customer data access.",
+            },
+        },
+        "note": "This endpoint only reads data. It does not change Shopify records.",
+    }
