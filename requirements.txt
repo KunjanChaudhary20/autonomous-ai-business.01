@@ -1,4 +1,6 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 pydantic-settings>=2.5,<3
-httpx>=0.27,<1\nasyncpg>=0.29,<1\ncryptography>=43,<47\n
+httpx>=0.27,<1
+asyncpg>=0.29,<1
+cryptography>=43,<47
